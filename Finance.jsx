@@ -3,7 +3,6 @@ import { ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, CircleDolla
 import { money, shortDate, STATUS, today } from './model.js';
 import { financialCsv, financialSummary, shiftMonth } from './finance.js';
 import { download } from './exports.js';
-import './finance.css';
 
 export default function Finance({ state, onEdit, onBooking }) {
   const [period, setPeriod] = useState(() => today().slice(0, 7));

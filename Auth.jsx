@@ -1,15 +1,16 @@
 import React, { useState } from "react";
 import { Mountain, Mail, Lock, Loader2, Check, ArrowLeft } from "lucide-react";
 import { supabase } from "./supabaseClient.js";
+import { Brand } from './WorkspaceShell.jsx';
 
 const T = {
-  bg: "#F7F7F5",
-  ink: "#17181A",
+  bg: "#f4f6fb",
+  ink: "#24324c",
   muted: "#6E7076",
   line: "#E9E9E6",
-  accent: "#256B48",
-  accentDark: "#1d5238",
-  accentSoft: "#EAF3EE",
+  accent: "#5362df",
+  accentDark: "#3f4dc7",
+  accentSoft: "#eef0ff",
 };
 
 function Input({ icon: I, ...props }) {
@@ -92,13 +93,7 @@ export default function Auth({ recovery, onRecovered }) {
       style={{ background: T.bg, fontFamily: "ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif" }}>
       <div className="w-full" style={{ maxWidth: 400 }}>
         <div className="flex items-center justify-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: T.accent }}>
-            <Mountain size={17} color="#fff" />
-          </div>
-          <div>
-            <div className="text-sm font-semibold tracking-tight" style={{ color: T.ink }}>PensiuneKit</div>
-            <div className="text-[10px]" style={{ color: T.muted }}>Vendégélmény-platform</div>
-          </div>
+          <Brand/>
         </div>
 
         <div className="rounded-2xl bg-white p-6"

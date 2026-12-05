@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, BedDouble, BookOpen, Check, CircleCheck, House, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { DEFAULT_PROPERTY, uid } from './model.js';
 import { prepareSetup, setupSteps } from './setup.js';
-import './onboarding.css';
 
 function Input({ label, children, ...props }) {
   return <label className="field"><span>{label}</span>{children ? React.cloneElement(children, { 'aria-label': label }) : <input aria-label={label} {...props}/>}</label>;

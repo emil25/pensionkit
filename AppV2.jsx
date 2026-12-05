@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import Landing from './LandingV2.jsx';
-import Workspace from './Workspace.jsx';
-import Auth from './Auth.jsx';
+import React, { lazy, useEffect, useState } from 'react';
+import Landing from './Landing.jsx';
+const Workspace = lazy(() => import('./Workspace.jsx'));
+const Auth = lazy(() => import('./Auth.jsx'));
 import { supabase, isConfigured } from './supabaseClient.js';
 import { loadWorkspace, saveWorkspace } from './cloud.js';
-import GuestGuideRoute from './GuestGuideRoute.jsx';
+const GuestGuideRoute = lazy(() => import('./GuestGuideRoute.jsx'));
 export default function App() {
   const [route, setRoute] = useState(window.location.hash);
   const [session, setSession] = useState(null);
@@ -42,10 +42,10 @@ export default function App() {
   }
   if (!['#app', '#demo', '#local'].includes(routePath)) return <Landing configured={isConfigured} />;
   if (routePath === '#demo') return <Workspace key="demo" demoMode initialView={demoView} storageKey="pensiunekit-demo-v2" onLogout={() => { window.location.hash = ''; }} />;
-  if (!isConfigured || routePath === '#local') return <Workspace key="local" storageKey="pensiunekit-local-v2" onLogout={() => { window.location.hash = ''; }} />;
+  if (!isConfigured || routePath === '#local') return <Workspace key="local" initialView={demoView} storageKey="pensiunekit-local-v2" onLogout={() => { window.location.hash = ''; }} />;
   if (!ready) return <div className="loading-page">A szállásod betöltése…</div>;
   if (recovery) return <Auth recovery onRecovered={() => setRecovery(false)} />;
   if (!session) return <Auth />;
   if (!loaded) return <div className="loading-page">A mentett adatok betöltése…</div>;
-  return <Workspace key={session.user.id} initialState={property} storageKey={`pensiunekit-user-${session.user.id}`} userEmail={session.user.email} onSave={error ? null : save} connectionError={error} onLogout={logout} />;
+  return <Workspace key={session.user.id} initialView={demoView} initialState={property} storageKey={`pensiunekit-user-${session.user.id}`} userEmail={session.user.email} onSave={error ? null : save} connectionError={error} onLogout={logout} />;
 }
