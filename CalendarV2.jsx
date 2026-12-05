@@ -5,7 +5,7 @@ import { shiftMonth } from './finance.js';
 import { dayAvailability, monthDays } from './calendar.js';
 import './calendar-month.css';
 
-export default function CalendarV2({ state, newBooking, onEdit, renderTimeline }) {
+export default function CalendarV2({ state, newBooking, onEdit, renderTimeline, onAvailability }) {
   const [mode, setMode] = useState('month');
   const [period, setPeriod] = useState(() => today().slice(0, 7));
   const [selected, setSelected] = useState(today);
@@ -22,7 +22,7 @@ export default function CalendarV2({ state, newBooking, onEdit, renderTimeline }
   const moveMonth = amount => { const next = shiftMonth(period, amount); setPeriod(next); setSelected(`${next}-01`); };
   const row = (booking, label) => <button key={booking.id} className="month-guest" onClick={() => onEdit(booking)}><span className="month-guest-icon"><BedDouble size={17}/></span><span><strong>{booking.name}</strong><small>{state.rooms.find(room => room.id === booking.roomId)?.name} · {label || `${shortDate(booking.from)} – ${shortDate(booking.to)}`}</small></span><ArrowRight size={16}/></button>;
   return <>
-    <div className="month-view-switch" role="group" aria-label="Naptár nézete"><button aria-pressed={mode === 'month'} onClick={() => setMode('month')}>Havi nézet</button><button aria-pressed={mode === 'rooms'} onClick={() => setMode('rooms')}>Szobánként · 14 nap</button></div>
+    <div className="host-shortcuts"><button onClick={onAvailability}><BedDouble size={17}/>Szabad szobák keresése teljes időszakra</button></div><div className="month-view-switch" role="group" aria-label="Naptár nézete"><button aria-pressed={mode === 'month'} onClick={() => setMode('month')}>Havi nézet</button><button aria-pressed={mode === 'rooms'} onClick={() => setMode('rooms')}>Szobánként · 14 nap</button></div>
     {mode === 'rooms' ? renderTimeline() : <>
       <div className="page-heading"><div><div className="eyebrow">KI ÉRKEZIK? MELYIK SZOBA SZABAD?</div><h1>A foglalási naptárad</h1><p>Válassz egy napot. Alatta látod a vendégeket és a szabad szobákat.</p></div><button className="btn" onClick={() => newBooking()}><Plus size={17}/>Új foglalás</button></div>
       <div className="month-toolbar"><div><button className="icon-btn" aria-label="Előző hónap" onClick={() => moveMonth(-1)}><ChevronLeft size={20}/></button><h2 aria-live="polite">{new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long' }).format(new Date(`${period}-01T12:00:00Z`))}</h2><button className="icon-btn" aria-label="Következő hónap" onClick={() => moveMonth(1)}><ChevronRight size={20}/></button><button className="mini-btn" onClick={() => selectDay(today())}>Ma</button></div><label><span>Szoba vagy kiadó ház</span><select aria-label="Naptár szobaszűrője" value={selectedRoom} onChange={event => setRoomId(event.target.value)}><option value="">Összes szoba / ház</option>{state.rooms.map(room => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label></div>

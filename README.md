@@ -59,7 +59,7 @@ Automatikus Booking.com/Airbnb szinkron, valódi AI-végpont, automatikus üzene
 
 ## Ellenőrzés
 
-`npm run build` és `npm test` (42 teszt).
+`npm run build` és `npm test` (50 teszt).
 
 Az Amplifier/Jev fejlesztési előkészítésről és a külön Jev ellenőrzőről a [FEJLESZTESI-MUNKAFOLYAMAT.md](FEJLESZTESI-MUNKAFOLYAMAT.md) ír. Ez nem része a weboldali AI-funkcióknak; élő API-kapcsolatot kulcs nélkül nem aktivál.
 
@@ -69,9 +69,21 @@ Az eredeti helyi forrás másolata a fejlesztési munkamappa `original-source` a
 
 A főoldal Árak szakasza (#pricing) az eredeti díjakat mutatja: Ingyenes 0 €, Starter 12 €/hó (évesen 108 €), Pro 29 €/hó (évesen 288 €). A Starter és Pro egyértelműen tervezett csomagok; a felsorolt bővítések nem aktív fizetős szolgáltatások. Fizetés és előfizetés nem történik. A jelenlegi helyi munkaterület összes funkciója ingyen elérhető. Az új főoldal saját landing.css stíluslapot használ.
 
-A főoldal új szlogenje: „Lásd, ki érkezik. Tudd, mi szabad.” A három használati példa jelölt minta; a naptár- és útmutatógomb közvetlenül a demó megfelelő nézetét nyitja. A vendégházas kép saját generált AI-illusztráció; a leírása az IMAGE-ASSET.md fájlban található.
+A főoldal új szlogenje: „Lásd, ki érkezik. Tudd, mi szabad.” A kapcsolható termékbemutató jelölt mintákból áll; a gombok közvetlenül a demó megfelelő nézetét nyitják. A vendégházas kép saját generált AI-illusztráció; a leírása az IMAGE-ASSET.md fájlban található.
 
 
 ## A 2026. október 8-i ZIP-ből átvett fejlesztések
 
 A dizájn, telefonszám/WhatsApp, ellenőrzött .ics fájlcsere, saját útmutatófordítások és A5 QR-kártya részletei: [ZIP-OSSZEHASONLITAS.md](ZIP-OSSZEHASONLITAS.md). A naptárfájlok beolvasása kézi, nem automatikus csatornaszinkron.
+
+## A 2026. december 5-i fejlesztések
+
+- Teljes időszakra és egy egységben elhelyezendő vendégszámra kereshető szabad szobák / házak. A távozási nap újra foglalható. Ha nincs megfelelő egység, legfeljebb három, ±3 napon belüli alternatíva jelenik meg ugyanannyi éjszakára. A választás átviszi az időpontot és a vendégszámot az új foglalásba; menteni továbbra is kézzel kell.
+- Takarítási szűrők: minden szoba, takarításra várók, mai vendégváltások. Fontossági sorrend és nyomtatható HTML-munkalap vendégnevek, elérhetőségek, megjegyzések és pénzügyi adatok nélkül. A letöltött lap pillanatfelvétel, nem megosztott élő munkaterület.
+- Mobilos alsó gyorsmenü a napi áttekintéshez, naptárhoz, új foglaláshoz, szobákhoz és segítséghez. Az alsó sáv a tartalmat és az értesítéseket sem takarja el.
+- Kereshető használati segítség nyolc útmutatóval és közvetlen felületnyitó gombokkal; ékezet nélkül is kereshető.
+- Főoldali, négy témát bemutató, kapcsolható termékbemutató. Minden panel jelölt, saját készítésű szemléltető minta, és a működő demó megfelelő nézetére vezet.
+
+A fejlesztési referencia a [Stayzo nyilvános főoldala](https://stayzo.ro/), [gyakori kérdései](https://stayzo.ro/intrebari-frecvente), [PWA-útmutatója](https://stayzo.ro/tutorial/pwa), [árleírása](https://stayzo.ro/termeni-si-conditii#servicii-preturi) és a főoldalon közzétett alkalmazásképei voltak. A belépés mögötti funkciókat nem teszteltük; a súgó állításai nem jelentik az integrációk független ellenőrzését. Képet, arculati elemet vagy alkalmazáskódot nem emeltünk át a referenciából.
+
+Későbbi, külön háttérszolgáltatást igénylő irányok: közvetlen foglalási kérés a tulajdonos visszaigazolásával, automatikusan frissülő naptárhivatkozások, takarítói jogosultság és több eszköz közötti megbízható együttműködés. A jelen kiadás ezeket nem jelzi működő szolgáltatásként. A mentési kulcsok és a 2-es mentési formátum változatlanok.
