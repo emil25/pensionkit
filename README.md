@@ -67,9 +67,9 @@ A böngészős ellenőrzés lefedte a foglalás létrehozását, az ütközésje
 
 Az eredeti helyi forrás másolata a fejlesztési munkamappa `original-source` almappájában maradt meg.
 
-A főoldal Árak szakasza (#pricing) az eredeti díjakat mutatja: Ingyenes 0 €, Starter 12 €/hó (évesen 108 €), Pro 29 €/hó (évesen 288 €). A Starter és Pro egyértelműen tervezett csomagok; a felsorolt bővítések nem aktív fizetős szolgáltatások. Fizetés és előfizetés nem történik. A jelenlegi helyi munkaterület összes funkciója ingyen elérhető. Az új főoldal a közös design-system.css stíluslapot használja.
+A főoldal Árak szakasza (#pricing) az eredeti díjakat mutatja: Ingyenes 0 €, Starter 12 €/hó (évesen 108 €), Pro 29 €/hó (évesen 288 €). A Starter és Pro egyértelműen tervezett csomagok; a felsorolt bővítések nem aktív fizetős szolgáltatások. Fizetés és előfizetés nem történik. A jelenlegi helyi munkaterület összes funkciója ingyen elérhető. A főoldal saját, .lh névtérbe zárt landing-editorial.css stíluslapot használ.
 
-A főoldal új szlogenje: „A vendéglátás könnyebb oldala.” A kapcsolható termékbemutató jelölt mintákból áll; a gombok közvetlenül a demó megfelelő nézetét nyitják. A vendégházas kép saját generált AI-illusztráció; a leírása az IMAGE-ASSET.md fájlban található.
+A főoldal címe: „Foglalási naptár kis szálláshelyeknek.” A mintanaptár a createState(true) bemutató adataiból és a közös naptárlogikából számol; a mintán végzett lapozás és napválasztás nem módosít mentett adatokat. A teljes demóra mutató hivatkozások a megfelelő nézetet nyitják. A főoldal nem használ generált vendégházképet.
 
 
 ## A 2026. október 8-i ZIP-ből átvett fejlesztések
@@ -90,7 +90,7 @@ Későbbi, külön háttérszolgáltatást igénylő irányok: közvetlen foglal
 
 ## Teljes arculat- és elrendezésváltás
 
-A PensiuneKit név a tulajdonos kérésére megmaradt. Az aktív főoldal most a `Landing.jsx`, a kezelőfelület kerete a `WorkspaceShell.jsx`, a napi áttekintés a `Dashboard.jsx`, a szobakártyák a `RoomGrid.jsx`. A `design-system.css` közös színeket, betűket, térközöket és mobilos töréspontokat ad a teljes felületnek. A régi főoldali fájlok történeti forrásként megmaradtak, az alkalmazás nem tölti be őket.
+A PensiuneKit név a tulajdonos kérésére megmaradt. Az aktív főoldal most a `LandingEditorial.jsx`, a kezelőfelület kerete a `WorkspaceShell.jsx`, a napi áttekintés a `Dashboard.jsx`, a szobakártyák a `RoomGrid.jsx`. A `design-system.css` közös színeket, betűket, térközöket és mobilos töréspontokat ad a teljes felületnek. A régi főoldali fájlok történeti forrásként megmaradtak, az alkalmazás nem tölti be őket.
 
 - Új, fehér–sötétkék–kék arculat, saját jel és böngészőikon, egységes sans-serif tipográfia.
 - Új főoldali szerkezet: működő mintanézet, helyzetek szerint kapcsolható bemutató, közvetlen demóhivatkozások, külön ingyenes munkaterület és tervezett csomagok, gyakori kérdések.
@@ -101,3 +101,8 @@ A PensiuneKit név a tulajdonos kérésére megmaradt. Az aktív főoldal most a
 - A munkaterület, a belépési felület és a nyilvános útmutató külön, igény szerint töltődő JavaScript-csomag. A stíluslapok egy rögzített sorrendben töltődnek, így a késleltetett megnyitás sem állítja vissza a régi megjelenést.
 
 A mentési kulcsok, fiókazonosítók, adatbázistáblák és a 2-es mentési formátum nem változtak. Az arculatváltás nem írja át a vendégadatokat. A foglalási, ütközés- és befizetésellenőrzés változatlanul működik; a pénzügyi részletek továbbra is opcionálisak.
+
+
+## A 2026. december 7-i főoldal
+
+Tipográfiára és a használható mintanaptárra épülő, visszafogott főoldal: törtfehér háttér, sötét szöveg, kevés rozsdaszínű hangsúly, egyszerű sorokba rendezett funkcióleírások. A naptár hete lapozható, a kiválasztott naphoz a szabad szobák a közös adatszámításból jelennek meg. A jelenlegi ingyenes helyi változat és a még nem elérhető csomagok külön szerepelnek. Mobilon a naptár saját területén görgethető. A munkaterület és a mentési kulcsok változatlanok.

@@ -1,5 +1,5 @@
 import React, { lazy, useEffect, useState } from 'react';
-import Landing from './Landing.jsx';
+import Landing from './LandingEditorial.jsx';
 const Workspace = lazy(() => import('./Workspace.jsx'));
 const Auth = lazy(() => import('./Auth.jsx'));
 import { supabase, isConfigured } from './supabaseClient.js';

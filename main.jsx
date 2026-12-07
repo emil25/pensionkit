@@ -11,6 +11,7 @@ import "./onboarding.css";
 import "./reference-upgrade.css";
 import "./host-upgrade.css";
 import "./design-system.css";
+import "./landing-editorial.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
