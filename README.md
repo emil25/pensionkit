@@ -69,7 +69,7 @@ Az eredeti helyi forrás másolata a fejlesztési munkamappa `original-source` a
 
 A főoldal Árak szakasza (#pricing) az eredeti díjakat mutatja: Ingyenes 0 €, Starter 12 €/hó (évesen 108 €), Pro 29 €/hó (évesen 288 €). A Starter és Pro egyértelműen tervezett csomagok; a felsorolt bővítések nem aktív fizetős szolgáltatások. Fizetés és előfizetés nem történik. A jelenlegi helyi munkaterület összes funkciója ingyen elérhető. A főoldal saját, .lh névtérbe zárt landing-editorial.css stíluslapot használ.
 
-A főoldal címe: „Foglalási naptár kis szálláshelyeknek.” A mintanaptár a createState(true) bemutató adataiból és a közös naptárlogikából számol; a mintán végzett lapozás és napválasztás nem módosít mentett adatokat. A teljes demóra mutató hivatkozások a megfelelő nézetet nyitják. A főoldal nem használ generált vendégházképet.
+A főoldal címe: „A szállásod. Egy kézben.” A kapcsolható, közös bemutatóblokk a napi áttekintést, szobaállapotokat, teendőket, szerkeszthető üzenetsablonokat és vendégútmutatót mutatja. A mintaműveletek csak a komponens memóriájában változtatnak, mentett adatot vagy üzenetküldést nem érintenek. A naptár a teljes demóból továbbra is elérhető.
 
 
 ## A 2026. október 8-i ZIP-ből átvett fejlesztések
@@ -105,4 +105,6 @@ A mentési kulcsok, fiókazonosítók, adatbázistáblák és a 2-es mentési fo
 
 ## A 2026. december 7-i főoldal
 
-Tipográfiára és a használható mintanaptárra épülő, visszafogott főoldal: törtfehér háttér, sötét szöveg, kevés rozsdaszínű hangsúly, egyszerű sorokba rendezett funkcióleírások. A naptár hete lapozható, a kiválasztott naphoz a szabad szobák a közös adatszámításból jelennek meg. A jelenlegi ingyenes helyi változat és a még nem elérhető csomagok külön szerepelnek. Mobilon a naptár saját területén görgethető. A munkaterület és a mentési kulcsok változatlanok.
+A házigazda napi munkája köré szervezett főoldal: meleg bézs háttér, mélyzöld munkafelület és téglaszínű hangsúly. Egyetlen összefüggő, kattintható bemutatóban látszanak a mai érkezők, szobák, takarítás, teendők, vendégüzenetek és a ház tudnivalói. A szobaállapot és a teendők kapcsolása frissíti a számlálókat; az üzenet alkalma és nyelve választható, a szöveg átírható. Az útmutató WiFi-, reggeli- és házirendrésze kapcsolható. A minta visszaállítható és nem módosít helyi mentést. Az egyes nézetek közvetlenül a teljes demóhoz vezetnek.
+
+A PensiuneKit önálló kis szálláshely-kezelőként jelenik meg. A telefonos foglalás, a választható pénzügyi adminisztráció és a kézi naptárimport korlátai egyértelműek. Az ingyenes helyi változat és a tervezett előfizetések külön szerepelnek. A tényleges munkaterület és a mentési kulcsok változatlanok.

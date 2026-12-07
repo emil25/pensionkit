@@ -1,69 +1,128 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Menu, X } from 'lucide-react';
-import { activeBooking, addDays, createState, nights, shortDate, today } from './model.js';
-import { dayAvailability } from './calendar.js';
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, BedDouble, BookOpen, Check, CheckCheck, ClipboardList, Coffee, House, LayoutDashboard, Menu, MessageSquare, RotateCcw, Sparkles, Wifi, X } from 'lucide-react';
+import { activeBooking, createState, LANGUAGES, messageFor, shortDate, today } from './model.js';
 
-const FAQ = [
-  ['Egyetlen kiadó házhoz is használható?', 'Igen. A házat egyetlen szállásegységként veheted fel. Egy panziónál a szobák külön sorokban jelennek meg a naptárban.'],
-  ['Kell hozzá online fizetés?', 'Nem. Telefonos foglalással és helyszíni fizetéssel is használható. A díjak és befizetések vezetése választható; banki kapcsolat, online fizetés és számlázás nincs bekötve.'],
-  ['Automatikusan átveszi a Booking.com foglalásait?', 'Jelenleg kézzel olvashatsz be .ics naptárfájlt a kiválasztott szobához. Beolvasás előtt ellenőrizheted az ütközéseket. Automatikus szinkron és nyilvános naptárhivatkozás még nincs.'],
-  ['Hol tárolódnak az adatok?', 'A helyi munkaterület adatai ebben a böngészőben maradnak. A Beállításokból teljes biztonsági másolatot tölthetsz le és állíthatsz vissza. Másik eszközön nem jelennek meg maguktól.'],
-  ['Mit kell letöltenie a vendégnek?', 'A vendégútmutató egy weboldal, amelyhez nem kell fiók vagy alkalmazás. Az elkészült útmutatót le kell töltened és a saját tárhelyedre feltöltened. A nyilvános címéhez készíthető QR-kártya.'],
+const VIEWS = [
+  ['day', LayoutDashboard, 'Mai nap', 'dashboard', 'Napi áttekintés'],
+  ['rooms', BedDouble, 'Szobák', 'rooms', 'Szobák és takarítás'],
+  ['messages', MessageSquare, 'Üzenetek', 'messages', 'Vendégüzenetek'],
+  ['guide', BookOpen, 'Útmutató', 'guide', 'Vendégútmutató'],
 ];
-
-function SampleCalendar() {
-  const [sample] = useState(() => createState(true));
-  const [start, setStart] = useState(today);
-  const [selected, setSelected] = useState(today);
-  const days = Array.from({ length: 7 }, (_, index) => addDays(start, index));
-  const info = dayAvailability(sample, selected);
-  const move = amount => { const next = addDays(start, amount); setStart(next); setSelected(next); };
-  const weekday = date => new Intl.DateTimeFormat('hu-HU', { weekday: 'short' }).format(new Date(`${date}T12:00:00Z`));
-  return <section className="lh-calendar-section lh-width" id="tour" aria-labelledby="sample-calendar-heading">
-    <div className="lh-section-caption"><span>01 / Foglalási naptár</span><span>Kipróbálható minta</span></div>
-    <div className="lh-calendar-heading"><div><h2 id="sample-calendar-heading">Boróka Vendégház</h2><p>Hat szoba, egy hét. Válassz napot a szabad szobákhoz.</p></div><div className="lh-calendar-navigation"><button aria-label="Előző hét a mintanaptárban" onClick={() => move(-7)}><ChevronLeft size={18}/></button><span>{shortDate(start)} – {shortDate(days.at(-1))}</span><button aria-label="Következő hét a mintanaptárban" onClick={() => move(7)}><ChevronRight size={18}/></button><button className="lh-today" onClick={() => {setStart(today());setSelected(today());}}>Ma</button></div></div>
-    <p className="lh-mobile-calendar-hint">A naptár oldalra húzható.</p>
-    <div className="lh-calendar-scroll"><div className="lh-calendar" role="group" aria-label="A Boróka Vendégház mintanaptára">
-      <div className="lh-calendar-row lh-calendar-dates"><span>Szoba / férőhely</span>{days.map(date => <button key={date} aria-pressed={selected === date} onClick={() => setSelected(date)} aria-label={`${date} kiválasztása a mintanaptárban`}><span>{weekday(date)}</span><strong>{Number(date.slice(-2))}</strong>{date === today() && <small>ma</small>}</button>)}</div>
-      {sample.rooms.map(room => {
-        const bookings = sample.bookings.filter(b => b.roomId === room.id && activeBooking(b) && b.from < addDays(start, 7) && b.to > start);
-        return <div className="lh-calendar-row" key={room.id}><div className="lh-calendar-room"><strong>{room.name}</strong><span>{room.capacity} vendég</span></div>{days.map((date,index) => {
-          const booked = bookings.some(b => b.from <= date && b.to > date);
-          return booked ? <span className={`lh-calendar-cell ${date === selected ? 'selected' : ''}`} style={{gridColumn:index+2,gridRow:1}} key={date}/> : <button className={`lh-calendar-cell free ${date === selected ? 'selected' : ''}`} style={{gridColumn:index+2,gridRow:1}} aria-label={`${room.name}, ${date}: szabad. Nap kiválasztása.`} key={date} onClick={() => setSelected(date)}><span>+</span></button>;
-        })}{bookings.map(b => <a className={`lh-calendar-booking ${b.status === 'checked-in' ? 'arrived' : ''}`} style={{gridColumn:`${Math.max(0,nights(start,b.from))+2} / ${Math.min(7,nights(start,b.to))+2}`,gridRow:1}} href="#demo?view=calendar" key={b.id} aria-label={`${b.name}, ${room.name}, ${shortDate(b.from)} – ${shortDate(b.to)}. A teljes demónaptár megnyitása.`}>{b.name}<span>{b.guests} fő</span></a>)}</div>;
-      })}
-    </div></div>
-    <div className="lh-calendar-result"><div aria-live="polite"><strong>{shortDate(selected)} · {info.free.length} szabad szoba</strong><span>{info.free.length ? info.free.map(room => room.name).join(' · ') : 'Ezen az éjszakán minden szoba foglalt.'}</span></div><a href="#demo?view=calendar">Teljes naptár megnyitása <ArrowUpRight size={17}/></a></div>
-    <p className="lh-small-note">Bemutató adatok. A naptár a rögzített foglalásokból számol; külső foglalási csatornától nem kap automatikus frissítést.</p>
+const FAQ = [
+  ['Ez egy önálló program vagy egy Booking.com-bővítmény?', 'Önálló munkafelület a saját szálláshelyed napi feladataihoz. A telefonon, üzenetben vagy más felületen kapott foglalásokat te rögzíted benne. Booking.com- vagy Airbnb-fiók nélkül is használható. Automatikus csatornaszinkron jelenleg nincs; .ics naptárfájlt kézzel olvashatsz be.'],
+  ['Egyetlen kiadó házhoz is jó?', 'Igen. A házat egyetlen szállásegységként veheted fel. Vendégháznál vagy panziónál a szobákat külön kezelheted. Az induláskor a saját szállásodhoz állítod be a munkaterületet.'],
+  ['Kötelező árakat és befizetéseket vezetnem?', 'Nem. A foglaláshoz elég a vendég neve, az időpont és a szoba vagy ház. A díjak és befizetések vezetése választható. Telefonos foglalás és helyszíni fizetés mellett is használható; online fizetés és számlázás nincs bekötve.'],
+  ['Hol maradnak az adataim?', 'A jelenlegi helyi változat ebben a böngészőben ment. A Beállításokból teljes biztonsági másolatot tölthetsz le és állíthatsz vissza. Másik eszközön nem jelennek meg maguktól az adatok.'],
+  ['Hogyan kapja meg a vendég az útmutatót?', 'Az elkészített útmutatót letöltheted, majd a saját tárhelyedre feltöltheted. A nyilvános címéhez nyomtatható QR-kártyát készíthetsz. A vendégnek nem kell fiók vagy alkalmazás a megnyitásához.'],
+];
+function ArrivalList({ sample }) {
+  const arrivals = sample.bookings.filter(b => b.from === today() && activeBooking(b));
+  return <section className="lh-mini-panel lh-arrivals" aria-label="Mai érkezők a bemutatóban">
+    <div className="lh-mini-heading"><h3>Ma érkeznek</h3><span>{arrivals.length} foglalás</span></div>
+    {arrivals.map(b => <a className="lh-guest-row" href="#demo?view=guests" key={b.id}>
+      <span className="lh-guest-initials">{b.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</span>
+      <span><strong>{b.name}</strong><small>{sample.rooms.find(r => r.id === b.roomId)?.name} · {b.guests} vendég</small></span>
+      <span className="lh-guest-time">{b.note.match(/\d{2}:\d{2}/)?.[0] || sample.property.checkin}<ArrowUpRight size={12}/></span>
+    </a>)}
   </section>;
 }
-
+function RoomList({ sample, setSample, compact = false }) {
+  const rooms = compact ? sample.rooms.filter(r => !r.clean).concat(sample.rooms.filter(r => r.clean)).slice(0, 3) : sample.rooms;
+  return <section className={`lh-mini-panel lh-room-list ${compact ? '' : 'lh-room-list-full'}`} aria-label="Szobaállapotok a bemutatóban">
+    <div className="lh-mini-heading"><h3>Szobák és takarítás</h3><BedDouble size={16}/></div>
+    {!compact && <p className="lh-panel-intro">Elkészült egy szoba? Jelöld késznek. A fenti számláló is frissül.</p>}
+    {rooms.map(room => <div className="lh-room-row" key={room.id}>
+      <span className="lh-room-number">{room.number}</span><strong>{room.name}</strong>
+      <button className={room.clean ? 'ready' : 'dirty'} aria-label={`${room.name}: ${room.clean ? 'takarításra jelölés a mintában' : 'takarítás készre jelölése a mintában'}`} aria-pressed={room.clean} onClick={() => setSample(s => ({ ...s, rooms: s.rooms.map(r => r.id === room.id ? { ...r, clean: !r.clean } : r) }))}>{room.clean ? <Check size={12}/> : <Sparkles size={12}/>} {room.clean ? 'Kész' : 'Takarítás'}</button>
+    </div>)}
+    {compact && <span className="lh-mini-hint">Kattints egy szoba állapotára.</span>}
+  </section>;
+}
+function TaskList({ sample, setSample }) {
+  return <section className="lh-mini-panel lh-task-list"><div className="lh-mini-heading"><h3>Amire még figyelj</h3><ClipboardList size={16}/></div>
+    {sample.tasks.map(task => <label key={task.id} className={task.done ? 'done' : ''}><input type="checkbox" checked={task.done} onChange={() => setSample(s => ({ ...s, tasks: s.tasks.map(t => t.id === task.id ? { ...t, done: !t.done } : t) }))}/><span>{task.text}</span></label>)}
+  </section>;
+}
+function MessagePreview({ sample }) {
+  const [language, setLanguage] = useState('hu');
+  const [type, setType] = useState('arrival');
+  const [draft, setDraft] = useState(null);
+  const booking = sample.bookings[0];
+  const generated = messageFor(type, language, sample.property, booking, sample.rooms.find(r => r.id === booking.roomId));
+  return <section className="lh-message-preview" aria-label="Szerkeszthető mintaüzenet">
+    <div className="lh-mini-heading"><h3>Üzenet Nagy Eszternek</h3><MessageSquare size={18}/></div>
+    <p className="lh-panel-intro">Válassz nyelvet és alkalmat, majd írd át a szöveget.</p>
+    <div className="lh-message-fields"><label>Alkalom<select value={type} onChange={event => { setType(event.target.value); setDraft(null); }}><option value="arrival">Érkezés előtt</option><option value="confirm">Foglalás visszaigazolása</option><option value="thanks">Távozás után</option></select></label><label>Nyelv<select value={language} onChange={event => { setLanguage(event.target.value); setDraft(null); }}>{Object.entries(LANGUAGES).map(([code, name]) => <option value={code} key={code}>{name}</option>)}</select></label></div>
+    <textarea aria-label="Mintaüzenet szövege" value={draft ?? generated} onChange={event => setDraft(event.target.value)} rows={7}/>
+    <p className="lh-mini-hint">Szerkeszthető sablon, amelyet a teljes felületen te küldesz el. Itt nem történik üzenetküldés.</p>
+  </section>;
+}
+function GuidePreview({ sample }) {
+  const [topic, setTopic] = useState('wifi');
+  const topics = [
+    ['wifi', Wifi, 'WiFi', sample.property.wifiName, `Jelszó: ${sample.property.wifiPass}`],
+    ['breakfast', Coffee, 'Reggeli', 'Jó reggelt!', sample.property.breakfast],
+    ['house', House, 'A házról', 'Hasznos tudnivalók', `${sample.property.parking}\n\n${sample.property.rules}`],
+  ];
+  const current = topics.find(t => t[0] === topic);
+  return <section className="lh-guide-preview" aria-label="Vendégútmutató mintája"><span className="lh-guide-label">A VENDÉG ÍGY LÁTHATJA</span><h3>Isten hozott a Borókában.</h3><p>Minden fontos tudnivaló a házról, egy helyen.</p><div className="lh-guide-topics" role="group" aria-label="Útmutató témái">{topics.map(([id, Icon, title]) => <button key={id} aria-pressed={topic === id} onClick={() => setTopic(id)}><Icon size={18}/>{title}</button>)}</div><div className="lh-guide-information" aria-live="polite"><strong>{current[3]}</strong><p>{current[4]}</p></div><p className="lh-mini-hint">Saját útmutató készíthető és letölthető. A közzétett oldal címéhez QR-kártyát is nyomtathatsz.</p></section>;
+}
+function HostDesk() {
+  const [sample, setSample] = useState(() => createState(true));
+  const [view, setView] = useState('day');
+  const current = VIEWS.find(v => v[0] === view);
+  const arrivals = sample.bookings.filter(b => b.from === today() && activeBooking(b));
+  const dirty = sample.rooms.filter(r => !r.clean).length;
+  const tasks = sample.tasks.filter(t => !t.done).length;
+  return <div className="lh-desk-wrap" id="tour">
+    <div className="lh-desk" aria-label="A PensiuneKit kattintható bemutatója">
+      <div className="lh-desk-top"><span className="lh-desk-property"><House size={18}/><span>Boróka Vendégház<small>Hat szoba · saját munkaterület</small></span></span><span className="lh-sample-badge">Kattintható minta</span></div>
+      <div className="lh-desk-tabs" role="group" aria-label="A bemutató funkciói">{VIEWS.map(([id, Icon, title]) => <button key={id} aria-pressed={view === id} onClick={() => setView(id)}><Icon size={16}/>{title}</button>)}</div>
+      <div className="lh-desk-body"><div className="lh-desk-caption"><span>{current[4]}</span><span>{shortDate(today())}</span></div>
+        <div className="lh-desk-metrics" aria-live="polite"><button onClick={() => setView('day')}><ArrowDownLeft size={17}/><strong>{arrivals.length}</strong><span>mai érkező</span></button><button onClick={() => setView('rooms')}><Sparkles size={17}/><strong>{dirty}</strong><span>takarításra vár</span></button><button onClick={() => setView('day')}><ClipboardList size={17}/><strong>{tasks}</strong><span>nyitott teendő</span></button></div>
+        <div className="lh-desk-content" key={view}>
+          {view === 'day' && <><div className="lh-desk-columns"><ArrivalList sample={sample}/><RoomList sample={sample} setSample={setSample} compact/></div><div className="lh-desk-columns lh-desk-bottom"><TaskList sample={sample} setSample={setSample}/><div className="lh-desk-shortcuts"><button onClick={() => setView('messages')}><span><MessageSquare size={17}/><strong>Vendégüzenetek</strong></span><span>Érkezés előtt · 4 nyelven<ArrowRight size={14}/></span></button><button onClick={() => setView('guide')}><span><BookOpen size={17}/><strong>A ház tudnivalói</strong></span><span>WiFi · reggeli · házirend<ArrowRight size={14}/></span></button></div></div></>}
+          {view === 'rooms' && <RoomList sample={sample} setSample={setSample}/>}
+          {view === 'messages' && <MessagePreview sample={sample}/>}
+          {view === 'guide' && <GuidePreview sample={sample}/>}
+        </div>
+      </div>
+      <div className="lh-desk-footer"><button aria-label="Bemutató állapotának visszaállítása" onClick={() => { setSample(createState(true)); setView('day'); }}><RotateCcw size={12}/> Minta visszaállítása</button><a href={`#demo?view=${current[3]}`}>Kipróbálom a teljes felületen <ArrowUpRight size={14}/></a></div>
+    </div>
+    <p className="lh-desk-note">Bemutató adatok. A változtatások csak ebben a mintában jelennek meg.</p>
+  </div>;
+}
 export default function LandingEditorial({ configured }) {
   const [menu, setMenu] = useState(false);
   useEffect(() => {
     const raw = window.location.hash.slice(1);
     const id = raw === 'examples' || raw === 'how' ? 'tour' : raw;
-    if (['tour','features','pricing','questions'].includes(id)) {
-      const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({block:'start',behavior:'instant'}));
+    if (['tour', 'features', 'pricing', 'questions'].includes(id)) {
+      const frame = requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
       return () => cancelAnimationFrame(frame);
     }
   }, []);
-  useEffect(() => { if (!menu) return; const close = event => { if (event.key === 'Escape') setMenu(false); }; document.addEventListener('keydown',close); return () => document.removeEventListener('keydown',close); },[menu]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = event => { if (event.key === 'Escape') setMenu(false); };
+    document.addEventListener('keydown', close);
+    return () => document.removeEventListener('keydown', close);
+  }, [menu]);
   return <div className="lh"><a className="skip-link" href="#landing-main">Ugrás a tartalomra</a>
-    <header className="lh-header"><div className="lh-width"><a className="lh-wordmark" href="#" aria-label="PensiuneKit főoldal">pensiunekit<span>.</span></a><button className="lh-menu-button" aria-label={menu ? 'Menü bezárása' : 'Menü megnyitása'} aria-expanded={menu} aria-controls="lh-navigation" onClick={() => setMenu(!menu)}>{menu ? <X size={23}/> : <Menu size={23}/>}</button><nav id="lh-navigation" className={menu ? 'open' : ''} aria-label="Weboldal navigáció">{[['tour','A naptár'],['features','Mire használható?'],['pricing','Árak'],['questions','Kérdések']].map(([id,label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}</a>)}<a className="lh-account" href={configured ? '#app' : '#local'}>{configured ? 'Belépés' : 'Saját munkaterület'}<ArrowUpRight size={15}/></a></nav></div></header>
+    <header className="lh-header"><div className="lh-width"><a className="lh-wordmark" href="#" aria-label="PensiuneKit főoldal"><House size={22} strokeWidth={2.2}/>pensiune<span>kit</span><i>.</i></a><button className="lh-menu-button" aria-label={menu ? 'Menü bezárása' : 'Menü megnyitása'} aria-expanded={menu} aria-controls="lh-navigation" onClick={() => setMenu(!menu)}>{menu ? <X size={23}/> : <Menu size={23}/>}</button><nav id="lh-navigation" className={menu ? 'open' : ''} aria-label="Weboldal navigáció">{[['tour', 'Nézz bele'], ['features', 'Miben segít?'], ['pricing', 'Árak'], ['questions', 'Kérdések']].map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}</a>)}<a className="lh-account" href={configured ? '#app' : '#local'}>{configured ? 'Belépés' : 'Saját munkaterület'}<ArrowUpRight size={15}/></a></nav></div></header>
     <main id="landing-main">
-      <section className="lh-intro lh-width"><div className="lh-intro-main"><p className="lh-overline">Panziók · Vendégházak · Kiadó házak</p><h1>Foglalási naptár<br/>kis szálláshelyeknek.</h1><p className="lh-lead">A telefonon, üzenetben és e-mailben kapott foglalások egy helyen. Látod, ki érkezik, melyik szoba szabad, és hol van még teendő.</p><div className="lh-intro-actions"><a className="lh-button" href="#demo">Megnyitom a demót <ArrowUpRight size={19}/></a><a href="#local">Saját szállással kezdem <ArrowUpRight size={16}/></a></div></div><aside className="lh-intro-aside"><span>A házigazda munkájához</span><p>Egy házhoz vagy néhány szobához. Olyan helyekre, ahol többnyire ugyanaz az ember fogadja a vendéget és intézi a foglalást.</p><a href="#features">Mi van benne? <ArrowUpRight size={15}/></a></aside></section>
-      <SampleCalendar/>
-      <section className="lh-features lh-width" id="features"><div className="lh-section-caption"><span>02 / Napi használat</span></div><div className="lh-features-layout"><div className="lh-features-intro"><h2>A foglalástól<br/>a távozásig.</h2><p>A naptár mellé azok az eszközök kerültek, amelyeket egy kis szálláshelyen naponta előveszel.</p><p className="lh-feature-footnote">A díjak és befizetések vezetése választható. A foglaláshoz elég a vendég neve, az időpont és a szoba.</p></div><div className="lh-feature-rows">{[
-        ['guests','Foglalások','Új foglalás rögzítése, módosítása és keresése. A teljes időszakra ellenőrizheted, melyik szobában vagy házban férnek el a vendégek.'],
-        ['rooms','Takarítás','Mai érkezések és távozások, vendégváltások, szobánkénti állapot. A takarítási munkalap ki is nyomtatható.'],
-        ['messages','Vendégüzenetek','Visszaigazolás és érkezési tudnivalók négy nyelven, szerkeszthető sablonokból. WhatsAppon vagy e-mailben te küldöd el őket.'],
-        ['guide','Vendégútmutató','WiFi, reggeli, parkolás és házirend egy letölthető oldalon. A közzétett útmutató címéből nyomtatható QR-kártya készülhet.'],
-      ].map(([view,title,text],index) => <article key={view}><span>0{index+1}</span><div><h3><a href={`#demo?view=${view}`}>{title}<ArrowUpRight size={20}/></a></h3><p>{text}</p></div></article>)}</div></div></section>
-      <section className="lh-pricing" id="pricing"><div className="lh-width"><div className="lh-section-caption"><span>03 / Árak és elérhetőség</span></div><div className="lh-pricing-layout"><div><h2>A jelenlegi változat<br/>ingyen használható.</h2><p>Egy saját szálláshely helyi munkaterülete, a fenti funkciókkal. Nincs szükség bankkártyára.</p><div className="lh-free-price"><strong>0 €</strong><span>/ hó</span></div><a className="lh-button" href="#local">Saját munkaterület indítása <ArrowUpRight size={18}/></a></div><div className="lh-storage-note"><h3>Amit indulás előtt érdemes tudni</h3><p>Az adatok ebben a böngészőben maradnak. A Beállításokból letöltött biztonsági másolattal másik eszközre is átviheted őket.</p><p>A demó mintafoglalásokkal nyílik meg. A saját munkaterületed üresen indul.</p><details className="lh-planned"><summary>Tervezett csomagok és árak <span>+</span></summary><p>Ezek a csomagok még nem vásárolhatók meg. Az áruk és a tartalmuk az indulásig változhat.</p><div className="lh-plan-scroll"><table><caption>Tervezett előfizetések</caption><thead><tr><th>Csomag</th><th>Havonta</th><th>Éves fizetéssel</th></tr></thead><tbody><tr><th>Starter</th><td>12 € / hó</td><td>9 € / hó<small>108 € / év</small></td></tr><tr><th>Pro</th><td>29 € / hó</td><td>24 € / hó<small>288 € / év</small></td></tr></tbody></table></div><p>A tervek között felhőmentés, közzétett vendégútmutató és több szálláshely közös kezelése szerepel. Ezeket a jelenlegi helyi változat nem biztosítja.</p></details></div></div></div></section>
-      <section className="lh-questions lh-width" id="questions"><div className="lh-section-caption"><span>04 / Kérdések</span></div><div className="lh-questions-layout"><h2>Mielőtt elkezded.</h2><div>{FAQ.map(([question,answer]) => <details key={question}><summary>{question}<span>+</span></summary><p>{answer}</p></details>)}<a className="lh-help-link" href="#demo?view=help">Használati útmutatók a demóban <ArrowUpRight size={16}/></a></div></div></section>
-      <section className="lh-last lh-width"><div><h2>Nézd meg a működő változatot.</h2><p>Fiók nélkül megnyitható, bemutató adatokkal.</p></div><a className="lh-button" href="#demo">Demó megnyitása <ArrowUpRight size={18}/></a></section>
+      <section className="lh-hero"><div className="lh-width lh-hero-layout"><div className="lh-intro"><p className="lh-overline"><span/>Kis panziók és vendégházak gazdáinak</p><h1>A szállásod.<br/><em>Egy kézben.</em></h1><p className="lh-lead">Ki érkezik? Kész a szoba? Elmentek a tudnivalók? A vendégek körüli teendőknek most már közös helye van.</p><p className="lh-hero-description">Foglalások, takarítás, vendégüzenetek és a ház tudnivalói egy egyszerű, önálló munkafelületen.</p><div className="lh-intro-actions"><a className="lh-button" href="#demo">Belenézek a demóba <ArrowUpRight size={18}/></a><a className="lh-secondary-link" href="#local">Saját szállással kezdem <ArrowRight size={16}/></a></div><div className="lh-hero-assurance"><Check size={14}/><span>Telefonos foglaláshoz is. Fiók nélkül kipróbálhatod.</span></div></div><HostDesk/></div>
+      <div className="lh-width lh-hero-base"><span><House size={17}/>Egy kiadó házhoz is</span><span><BedDouble size={18}/>Néhány szobás panzióhoz</span><span><MessageSquare size={17}/>Magyar, román, angol, német üzenetek</span><a href="#demo?view=calendar">Foglalási naptár is van benne <ArrowUpRight size={14}/></a></div></section>
+      <section className="lh-scenarios lh-width" id="features"><div className="lh-section-intro"><span className="lh-kicker">A TE NAPODHOZ IGAZÍTVA</span><h2>Egy kis szálláshelyen<br/>sok minden a te dolgod.</h2><p>A PensiuneKit összefogja a vendégek körüli munkát. Egyetlen háznál ugyanúgy használhatod, mint egy családi panziónál.</p></div><div className="lh-scenario-rows">{[
+        [MessageSquare, 'Csörög a telefon.', 'Megnézed, hol van hely, és felveszed a foglalást.', 'Vendégnév, időpont, szoba vagy ház. A rendszer jelzi, ha az időpont már foglalt. A díjakat és befizetéseket akkor vezeted, ha szükséged van rájuk.', 'guests', 'Foglalások'],
+        [Sparkles, 'Hamarosan érkeznek.', 'Látod, mit kell még előkészíteni.', 'Mai érkezők, távozók, takarítás és saját teendők. Az érkezési tudnivalókat szerkeszthető üzenetsablonból küldheted el, a vendég nyelvén.', 'rooms', 'Szobák és takarítás'],
+        [BookOpen, '„Mi a WiFi-jelszó?”', 'A ház tudnivalóit egyszer állítod össze.', 'WiFi, reggeli, parkolás, házirend a vendégútmutatóban. Letöltheted, saját tárhelyre teheted, majd a címéhez QR-kártyát készíthetsz.', 'guide', 'Vendégútmutató'],
+      ].map(([Icon, occasion, title, text, view, label], index) => <article key={view}><div className="lh-scenario-occasion"><span>0{index + 1}</span><Icon size={22}/><h3>{occasion}</h3></div><div className="lh-scenario-description"><h4>{title}</h4><p>{text}</p></div><a href={`#demo?view=${view}`}>{label}<ArrowUpRight size={18}/></a></article>)}</div></section>
+      <section className="lh-owner-band"><div className="lh-width"><div><span className="lh-kicker">A SAJÁT SZÁLLÁSODHOZ</span><h2>Te fogadod a vendéget.<br/>A részleteknek legyen helyük.</h2></div><div><p>Ha te intézed a foglalást, készíted elő a szobát és válaszolsz az esti üzenetre is, itt együtt láthatod a következő feladatokat.</p><a href="#demo">Megnézem a napi áttekintést <ArrowRight size={17}/></a></div></div></section>
+      <section className="lh-pricing lh-width" id="pricing"><div className="lh-section-intro"><span className="lh-kicker">EGYSZERŰ INDULÁS</span><h2>Kezdd a saját szállásoddal.</h2></div><div className="lh-pricing-box"><div className="lh-current-plan"><span className="lh-plan-label"><CheckCheck size={16}/>Most használható</span><h3>Helyi munkaterület</h3><p>A bemutatott funkciók egy saját szálláshelyhez.</p><div className="lh-free-price"><strong>0 €</strong><span>/ hó</span></div><a className="lh-button" href="#local">Saját szállás beállítása <ArrowUpRight size={18}/></a><span className="lh-no-card">Bankkártya és előfizetés nélkül.</span></div><div className="lh-storage-note"><h3>Mit kapsz induláskor?</h3><ul>{['Foglalások és szabad szobák áttekintése', 'Takarítási állapot és saját teendők', 'Vendégüzenetek négy nyelven', 'Letölthető vendégútmutató és QR-kártya'].map(text => <li key={text}><Check size={15}/>{text}</li>)}</ul><p>Az adatok ebben a böngészőben maradnak. A Beállításokból letölthető biztonsági másolattal viheted át őket másik eszközre.</p><details className="lh-planned"><summary>Tervezett csomagok és árak<span>+</span></summary><p>Ezek a csomagok még nem vásárolhatók meg. Az áruk és a tartalmuk az indulásig változhat.</p><div className="lh-plan-scroll"><table><caption>Tervezett előfizetések</caption><thead><tr><th>Csomag</th><th>Havonta</th><th>Éves fizetéssel</th></tr></thead><tbody><tr><th>Starter</th><td>12 € / hó</td><td>9 € / hó<small>108 € / év</small></td></tr><tr><th>Pro</th><td>29 € / hó</td><td>24 € / hó<small>288 € / év</small></td></tr></tbody></table></div><p>A tervek között felhőmentés, közzétett vendégútmutató és több szálláshely közös kezelése szerepel. Ezeket a helyi változat nem biztosítja.</p></details></div></div></section>
+      <section className="lh-questions lh-width" id="questions"><div><span className="lh-kicker">AMIT MÉG JÓ TUDNI</span><h2>Röviden, <br/>érthetően.</h2><a href="#demo?view=help">Használati útmutatók<ArrowUpRight size={16}/></a></div><div>{FAQ.map(([question, answer]) => <details key={question}><summary>{question}<span>+</span></summary><p>{answer}</p></details>)}</div></section>
+      <section className="lh-last lh-width"><div><h2>Nézd meg egy vendégház napját.</h2><p>A demóban mindenhez van minta. A saját szállásod üres munkaterülettel indul.</p></div><a className="lh-button" href="#demo">Demó megnyitása<ArrowUpRight size={18}/></a></section>
     </main>
-    <footer className="lh-footer lh-width"><a className="lh-wordmark" href="#">pensiunekit<span>.</span></a><span>Kis szálláshelyek mindennapjaihoz.</span><span>© {new Date().getFullYear()} PensiuneKit</span></footer>
+    <footer className="lh-footer lh-width"><a className="lh-wordmark" href="#">pensiune<span>kit</span><i>.</i></a><span>Kis szálláshelyek. Sok odafigyelés.</span><span>© {new Date().getFullYear()} PensiuneKit</span></footer>
   </div>;
 }
